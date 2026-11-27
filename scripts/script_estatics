@@ -1,0 +1,95 @@
+#!/bin/bash
+
+
+inst=100000000
+bpreds=("nottaken" "taken" "perfect")
+lat_fc=300          	# memory access latency (<first_chunk> <inter_chunk>)
+lat_ic=2
+busWidth=32      	 	# memory access bus width (in bytes)
+
+
+for bpred in "${bpreds[@]}"; do
+results="/home/milax/Documents/prac2AC/results/$bpred"
+out="_IPC_PERC_$bpred.out"
+	#ammp test
+	cd /lib/specs2000/ammp/data/ref
+
+		sim-outorder -fastfwd $inst -max:inst $inst \
+			-redir:sim "$results/ammp.txt" \
+			-bpred $bpred \
+			-mem:lat $lat_fc $lat_ic \
+			-mem:width $busWidth \
+			../../exe/ammp.exe < ammp.in > ammp.out 2> ammp.err
+			
+	echo "AMMP" > "$results/$out"
+	grep 'sim_IPC' "$results/ammp.txt" >> "$results/$out"
+	grep "bpred_$bpred.bpred_dir_rate" "$results/ammp.txt" >> "$results/$out"
+    echo "AMMP test finished for $bpred"
+
+
+
+	#applu test
+	cd /lib/specs2000/applu/data/ref
+
+		sim-outorder -fastfwd $inst -max:inst $inst \
+			-redir:sim "$results/applu.txt" \
+			-bpred $bpred \
+			-mem:lat $lat_fc $lat_ic \
+			-mem:width $busWidth \
+			../../exe/applu.exe < applu.in >applu.out 2> applu.err
+
+	echo "APPLU" >> "$results/$out"
+	grep 'sim_IPC' "$results/applu.txt" >> "$results/$out"
+	grep "bpred_$bpred.bpred_dir_rate" "$results/applu.txt" >> "$results/$out"
+    echo "APPLU test finished for $bpred"
+
+	#eon test
+	cd /lib/specs2000/eon/data/ref
+
+
+		sim-outorder -fastfwd $inst -max:inst $inst \
+			-redir:sim "$results/eon.txt" \
+			-bpred $bpred \
+			-mem:lat $lat_fc $lat_ic \
+			-mem:width $busWidth \
+			../../exe/eon.exe chair.control.cook chair.camera chair.surfaces chair.cook.ppm ppm pixels_out.cook > cook_log.out 2> cook_log.err
+
+	echo "EON" >> "$results/$out"
+	grep 'sim_IPC' "$results/eon.txt" >> "$results/$out"
+	grep "bpred_$bpred.bpred_dir_rate" "$results/eon.txt" >> "$results/$out"
+    echo "EON test finished for $bpred"
+
+
+	#equake test
+	cd /lib/specs2000/equake/data/ref
+
+		sim-outorder -fastfwd $inst -max:inst $inst \
+			-redir:sim "$results/equake.txt" \
+			-bpred $bpred \
+			-mem:lat $lat_fc $lat_ic \
+			-mem:width $busWidth \
+			../../exe/equake.exe < inp.in > inp.out 2> inp.err
+
+	echo "EQUAKE" >> "$results/$out"
+	grep 'sim_IPC' "$results/equake.txt" >> "$results/$out"
+	grep "bpred_$bpred.bpred_dir_rate" "$results/equake.txt" >> "$results/$out"
+    echo "EQUAKE test finished for $bpred"
+
+	#vpr test
+	cd /lib/specs2000/vpr/data/ref
+
+		sim-outorder -fastfwd $inst -max:inst $inst \
+			-redir:sim "$results/vpr.txt" \
+			-bpred $bpred \
+			-mem:lat $lat_fc $lat_ic \
+			-mem:width $busWidth \
+			../../exe/vpr.exe net.in arch.in place.out dum.out -nodisp -place_only -init_t 5 -exit_t 0.005 -alpha_t 0.9412 -inner_num 2 > place_log.out 2> place_log.err
+
+	echo "VPR" >> "$results/$out"
+	grep 'sim_IPC' "$results/vpr.txt" >> "$results/$out"
+	grep "bpred_$bpred.bpred_dir_rate" "$results/vpr.txt" >> "$results/$out"
+    echo "VPR test finished for $bpred"
+
+	echo "$bpred finished"
+done
+
